@@ -1,6 +1,6 @@
 {
   "name": "streaming-suite",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Streaming Suite: stream scenes for OBS Browser Sources, edited live from one control panel.",
   "license": "MIT",
