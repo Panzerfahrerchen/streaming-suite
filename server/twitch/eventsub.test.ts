@@ -183,9 +183,17 @@ describe('revocation and stop', () => {
     expect(c.getStatus().state).toBe('off');
   });
 
+  it('ignores a reconnect url that is not on twitch.tv and reconnects from scratch', async () => {
+    c.start(); FakeWS.all[0].msg(welcome('S1')); await flush();
+    FakeWS.all[0].msg({ metadata: { message_id: 'r1', message_type: 'session_reconnect' }, payload: { session: { reconnect_url: 'wss://evil.example/ws' } } });
+    expect(FakeWS.all.some(w => w.url.includes('evil.example'))).toBe(false);
+    expect(FakeWS.all[0].closed).toBe(true);
+    expect(c.getStatus().state).not.toBe('connected');
+  });
+
   it('stop clears timers, closes sockets, state off, no reconnect after close', async () => {
     c.start(); FakeWS.all[0].msg(welcome()); await flush();
-    FakeWS.all[0].msg({ metadata: { message_id: 'r1', message_type: 'session_reconnect' }, payload: { session: { reconnect_url: 'wss://x/y' } } });
+    FakeWS.all[0].msg({ metadata: { message_id: 'r1', message_type: 'session_reconnect' }, payload: { session: { reconnect_url: 'wss://eventsub.wss.twitch.tv/y' } } });
     c.stop();
     expect(FakeWS.all.every(w => w.closed)).toBe(true);
     expect(pending().length).toBe(0);

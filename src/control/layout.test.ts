@@ -7,7 +7,7 @@ const css = readFileSync(fileURLToPath(new URL('./ui/panel.css', import.meta.url
 const wide = css.match(/@media \(min-width: 900px\) \{([\s\S]*?)\n\}/);
 const grid900 = wide; // the top bar's three columns sit in the same block
 const rule = (selector, block = wide) => {
-  const m = block && block[1].match(new RegExp(selector.replace(/[.>\[\]*]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
+  const m = block && block[1].match(new RegExp(selector.replace(/[.*+?^${}()|[\]\\>]/g, '\\$&') + '\\s*\\{([^}]*)\\}'));
   return m ? m[1] : '';
 };
 

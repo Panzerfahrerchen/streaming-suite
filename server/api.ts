@@ -77,6 +77,7 @@ function collectBody(req: IncomingMessage, cb: (err: Error | null, body?: unknow
 // keyPath '.' separates segments; '__global__' is a top-level scene key.
 function setNested(obj: Record<string, unknown>, keyPath: string, value: unknown): void {
   const parts = keyPath.split('.');
+  if (parts.some((s) => s === '__proto__' || s === 'constructor' || s === 'prototype')) return; // would reach Object.prototype
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string; // i is within the array
@@ -281,7 +282,7 @@ function broadcast(scene: string, event: string, payload: unknown, keyPath?: str
 function patchState(req: IncomingMessage, res: ServerResponse): void {
   collectBody(req, (err, parsed) => {
      const body = parsed as Partial<StatePatchRequest> | null | undefined; // the request body: every field is checked below
-     if (err || !body || !body.keyPath || typeof body.scene === 'undefined') {
+     if (err || !body || !body.keyPath || typeof body.scene === 'undefined' || /(^|\.)(__proto__|constructor|prototype)(\.|$)/.test(body.keyPath)) {
       res.writeHead(400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'scene and keyPath are required' }));
       return;

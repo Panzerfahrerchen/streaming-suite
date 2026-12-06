@@ -41,6 +41,24 @@ beforeEach(() => {
   mkdirSync(join(dir, 'local'), { recursive: true }); writeFileSync(join(dir, 'local', 'state.json'), JSON.stringify({ a: { text: { headline: 'old' } } }));
 });
 
+describe('PATCH /api/state key paths', () => {
+  it('rejects a key path that would reach Object.prototype', async () => {
+    const api = await load();
+    for (const keyPath of ['__proto__.polluted', 'a.constructor.prototype.polluted']) {
+      const writes = [];
+      await new Promise((resolve) => {
+        const req = new EventEmitter();
+        req.url = '/api/state'; req.method = 'PATCH';
+        api.route(req, { writeHead: (code) => writes.push(code), end: resolve });
+        req.emit('data', JSON.stringify({ scene: 'a', keyPath, value: true }));
+        req.emit('end');
+      });
+      expect(writes).toEqual([400]);
+    }
+    expect({}.polluted).toBeUndefined();
+  });
+});
+
 describe('api.js picks up file edits without a restart', () => {
   it('re-reads scenes.json on every request', async () => {
     const api = await load();
