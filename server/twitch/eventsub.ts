@@ -22,19 +22,17 @@ export interface EventSubClientOptions {
   setTimer?: (fn: () => void, ms: number) => unknown;
   clearTimer?: (handle: unknown) => void;
   now?: () => number;
-  url?: string;
   log?: (message: string) => void;
 }
 
-const URL = 'wss://eventsub.wss.twitch.tv/ws';
-// session_reconnect carries a URL from the server. Twitch always sends its own EventSub host, so only the
-// path and query are taken from it and appended to a fixed origin; any other host is rejected.
-const EVENTSUB_ORIGIN = 'wss://eventsub.wss.twitch.tv';
+const ENDPOINT = 'wss://eventsub.wss.twitch.tv/ws';
+// session_reconnect carries a URL from the server. Twitch always sends its own EventSub endpoint with a
+// reconnect token in the query, so only that query is taken over: host and path stay fixed, anything else is rejected.
 function twitchReconnectUrl(raw: string): string | null {
   try {
-    const u = new globalThis.URL(raw); // the module-level URL below is the default endpoint string
-    if (u.protocol !== 'wss:' || u.host !== 'eventsub.wss.twitch.tv') return null;
-    return EVENTSUB_ORIGIN + u.pathname + u.search;
+    const u = new URL(raw);
+    if (u.protocol !== 'wss:' || u.host !== 'eventsub.wss.twitch.tv' || u.pathname !== '/ws') return null;
+    return ENDPOINT + u.search;
   } catch (_) { return null; }
 }
 const SUBSCRIPTIONS_URL = 'https://api.twitch.tv/helix/eventsub/subscriptions';
@@ -64,7 +62,6 @@ class EventSubClient {
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
   now: () => number;
-  url: string;
   log: (message: string) => void;
   state: EventSubStatus['state'];
   since: number;
@@ -80,7 +77,7 @@ class EventSubClient {
   window: number | undefined; // keepalive window, known after the first welcome
 
   constructor({ tokens, WebSocket = globalThis.WebSocket as unknown as WebSocketCtor | undefined, onNotification = () => {}, onStatus = () => {}, onRevoked = () => {},
-    setTimer = setTimeout, clearTimer = clearTimeout as (handle: unknown) => void, now = Date.now, url = URL, log = () => {} }: EventSubClientOptions) { // the global WebSocket is structurally a SocketLike; clearTimeout takes a handle, ours takes anything
+    setTimer = setTimeout, clearTimer = clearTimeout as (handle: unknown) => void, now = Date.now, log = () => {} }: EventSubClientOptions) { // the global WebSocket is structurally a SocketLike; clearTimeout takes a handle, ours takes anything
     this.tokens = tokens;
     this.WebSocket = WebSocket;
     this.onNotification = onNotification;
@@ -89,7 +86,6 @@ class EventSubClient {
     this.setTimer = setTimer;
     this.clearTimer = clearTimer;
     this.now = now;
-    this.url = url;
     this.log = log;
 
     this.state = 'off';
@@ -158,7 +154,7 @@ class EventSubClient {
   _connect(): void {
     if (!this.WebSocket) { this._setState('off'); return; }
     this._setState(this.attempt ? 'reconnecting' : 'connecting');
-    const ws = this._open(this.url + '?keepalive_timeout_seconds=30');
+    const ws = this._open(ENDPOINT + '?keepalive_timeout_seconds=30');
     if (!ws) { this._scheduleReconnect(); return; }
     this.ws = ws;
     this._watch(WELCOME_MS);
