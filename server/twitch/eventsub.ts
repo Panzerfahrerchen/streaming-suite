@@ -27,12 +27,15 @@ export interface EventSubClientOptions {
 }
 
 const URL = 'wss://eventsub.wss.twitch.tv/ws';
-// session_reconnect carries a URL from the server; only follow it to Twitch itself
-function isTwitchSocket(raw: string): boolean {
+// session_reconnect carries a URL from the server. Twitch always sends its own EventSub host, so only the
+// path and query are taken from it and appended to a fixed origin; any other host is rejected.
+const EVENTSUB_ORIGIN = 'wss://eventsub.wss.twitch.tv';
+function twitchReconnectUrl(raw: string): string | null {
   try {
     const u = new globalThis.URL(raw); // the module-level URL below is the default endpoint string
-    return u.protocol === 'wss:' && (u.hostname === 'twitch.tv' || u.hostname.endsWith('.twitch.tv'));
-  } catch (_) { return false; }
+    if (u.protocol !== 'wss:' || u.host !== 'eventsub.wss.twitch.tv') return null;
+    return EVENTSUB_ORIGIN + u.pathname + u.search;
+  } catch (_) { return null; }
 }
 const SUBSCRIPTIONS_URL = 'https://api.twitch.tv/helix/eventsub/subscriptions';
 const REVOKED = new Set(['authorization_revoked', 'user_removed', 'version_removed']);
@@ -213,8 +216,9 @@ class EventSubClient {
 
   _onReconnect(session: Session): void {
     if (!session.reconnect_url || this.next) return;
-    if (!isTwitchSocket(session.reconnect_url)) { this._fail(); return; } // not Twitch: drop it and reconnect from scratch
-    const ws = this._open(session.reconnect_url); // unchanged: it carries the subscriptions over
+    const url = twitchReconnectUrl(session.reconnect_url);
+    if (!url) { this._fail(); return; } // not Twitch: drop it and reconnect from scratch
+    const ws = this._open(url); // path and query unchanged: they carry the subscriptions over
     if (!ws) { this._fail(); return; }
     this.next = ws;
   }

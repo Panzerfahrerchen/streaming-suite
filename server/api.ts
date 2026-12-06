@@ -79,10 +79,13 @@ function setNested(obj: Record<string, unknown>, keyPath: string, value: unknown
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string; // i is within the array
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
     if (cur[key] == null || typeof cur[key] !== 'object') cur[key] = {};
     cur = cur[key] as Record<string, unknown>; // an object, ensured on the line above
      }
-  cur[parts[parts.length - 1] as string] = value; // a split always yields at least one part
+  const leaf = parts[parts.length - 1] as string; // a split always yields at least one part
+  if (leaf === '__proto__' || leaf === 'constructor' || leaf === 'prototype') return;
+  cur[leaf] = value;
 }
 
 // SSE only, nothing persisted (broadcast() below writes into state.json, which chat must not).
