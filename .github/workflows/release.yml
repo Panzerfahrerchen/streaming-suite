@@ -6,7 +6,7 @@ name: Release
 #  - The same with an exact version (e.g. v1.2.3), which wins over the bump.
 #  - Push a version tag yourself (git tag v1.0.0 && git push origin v1.0.0).
 # "Run workflow" with bump "none" and no version only builds the zips as a downloadable artifact.
-# After publishing, the workflow commits package.json + package-lock.json at the released version to main.
+# The tag is the version: it is stamped into the package.json inside each zip. The repo's own package.json stays at the 0.0.0 placeholder, so nothing is pushed back to main.
 on:
   push:
     tags: ['v*']
@@ -79,16 +79,3 @@ jobs:
           TARGET=()
           [[ "$GITHUB_REF" == refs/tags/v* ]] || TARGET=(--target "$GITHUB_SHA")
           gh release create "$VERSION" release-out/*.zip --title "$VERSION" --generate-notes "${TARGET[@]}"
-      - name: Sync package.json on main to the released version
-        if: steps.v.outputs.version != ''
-        env:
-          VERSION: ${{ steps.v.outputs.version }}
-        run: |
-          git fetch origin main
-          git checkout -B main origin/main
-          npm version "${VERSION#v}" --no-git-tag-version --allow-same-version
-          if git diff --quiet; then echo "package.json already at ${VERSION#v}"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: release ${VERSION}"
-          git push origin main

@@ -322,6 +322,9 @@ Releases are zips with a bundled Node, built by GitHub Actions
 - A zip is built from an **allowlist** in `scripts/package-release.ts`, so `state.json`,
   `local/`, `src/` and the rest can never ship. The bundled Node version is pinned there and
   verified against the SHA-256 list from nodejs.org.
+- The git tag is the version. `package.json` in the repo stays at the `0.0.0` placeholder and the real
+  number is stamped into the `package.json` inside each zip (the update screen compares it with the
+  version last seen), so a release never commits anything back to `main`. Do not bump it by hand.
 - The version logic lives in `scripts/next-version.ts` and is unit-tested.
 
 ## OBS camera placement

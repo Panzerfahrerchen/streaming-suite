@@ -30,8 +30,18 @@ export const TARGETS: Record<string, Target> = {
 
 const skip = (src: string) => basename(src) !== '.DS_Store';
 
+// The repo's package.json carries a 0.0.0 placeholder; a release gets its real version stamped into the copy it ships.
+// `version` is the tag (v1.2.3) or the bare number; anything else (a branch name for a test build) keeps the placeholder.
+function stampVersion(file: string, version: string): void {
+  const m = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(version);
+  if (!m) return;
+  const pkg = JSON.parse(readFileSync(file, 'utf8')) as { version: string };
+  pkg.version = m[1] as string; // group 1 always matches when the pattern does
+  writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
+}
+
 // Copies the allowlist and the target's launcher into outDir. Returns the copied top-level paths.
-export function assemble({ root, outDir, target }: { root: string; outDir: string; target: string }): string[] {
+export function assemble({ root, outDir, target, version }: { root: string; outDir: string; target: string; version?: string }): string[] {
   const t = TARGETS[target];
   if (!t) throw new Error('unknown target: ' + target);
   if (!existsSync(join(root, 'dist', 'client', 'index.html'))) throw new Error('dist/client/index.html missing - run `npm run build` first');
@@ -50,6 +60,7 @@ export function assemble({ root, outDir, target }: { root: string; outDir: strin
     cpSync(from, to, { recursive: true, filter: skip });
     copied.push(p);
   }
+  if (version) stampVersion(join(outDir, 'package.json'), version);
   const launcher = join(root, 'release', t.launcher);
   cpSync(launcher, join(outDir, t.launcher));
   chmodSync(join(outDir, t.launcher), 0o755);
@@ -117,7 +128,7 @@ async function main() {
   for (const target of targets) {
     const name = `streaming-suite-${version}-${target}`;
     const folder = join(out, name);
-    assemble({ root, outDir: folder, target });
+    assemble({ root, outDir: folder, target, version });
     if (withRuntime) await addRuntime({ outDir: folder, target });
     verifyClean(folder);
     const zipPath = join(out, name + '.zip');
