@@ -38,6 +38,8 @@ npm run smoke        # assemble a release folder, boot it and probe it (needs a 
   `type(scope)!: description`, with type one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
   `test`, `build`, `ci`, `chore`, `revert`. Pull requests are squash-merged and the PR title becomes
   the commit, so the **Conventions** check validates the branch, title and every commit.
+- Every pull request closes an issue: open one first, then put `Closes #<number>` in the PR description.
+  The **Linked issue** check fails otherwise (Dependabot is exempt).
 - Report security problems privately, see [SECURITY.md](SECURITY.md).
 - Push with an explicit target (`git push origin my-branch`). Do not set a branch's upstream
   to `origin/main`: a plain `git push` would then push to `main`.
