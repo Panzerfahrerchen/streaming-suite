@@ -30,7 +30,7 @@ describe.each(cases)('%s css', (_name, css, selectors) => {
   });
   it('contains every selector as a rule start', () => {
     for (const sel of Object.values(selectors)) {
-      const esc = sel.replace(/[.#]/g, '\\$&');
+      const esc = sel.replace(/[.*+?^${}()|[\]\\#]/g, '\\$&');
       expect(out).toMatch(new RegExp('^' + esc + '(,| \\{| span \\{)', 'm'));
     }
   });

@@ -22,3 +22,13 @@ describe('getSlice with dotted state events', () => {
     expect(getInstanceSlice('alert', { usable: 'alert' })).toMatchObject({ headline: 'Hi', visible: true });
   });
 });
+
+describe('setState key paths', () => {
+  it('never writes through __proto__, constructor or prototype', () => {
+    setTree({});
+    setState('s', '__proto__.polluted', true, false);
+    setState('__proto__', 'polluted', true, false);
+    setState('s', 'constructor.prototype.polluted', true, false);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+});

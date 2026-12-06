@@ -58,6 +58,7 @@ export function setTree(next: StateTree | null | undefined): void {
 // `merge` is truthy, shallow-merge it into the existing leaf object).
 function setNested(obj: Record<string, unknown>, keyPath: string, value: unknown, merge?: boolean): void {
   const parts = keyPath.split('.');
+  if (parts.some((s) => s === '__proto__' || s === 'constructor' || s === 'prototype')) return; // would reach Object.prototype
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i] as string; // i is within the array
