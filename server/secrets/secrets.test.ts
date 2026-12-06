@@ -64,14 +64,6 @@ describe('secrets', () => {
     make().set('obs.password', 'x');
     expect(statSync(join(root, 'local')).mode & 0o777).toBe(0o700);
   });
-  it('insecure backend yields state insecure and still works', () => {
-    const b = createFakeBackend({ key });
-    b.insecure = true;
-    const s = make(b);
-    expect(s.status().state).toBe('insecure');
-    s.set('obs.password', 'x');
-    expect(s.get('obs.password')).toBe('x');
-  });
   it('corrupt file or wrong key: status unavailable with reason, file bytes unchanged after any set attempt', () => {
     make().set('obs.password', 'one');
     const before = readFileSync(file());

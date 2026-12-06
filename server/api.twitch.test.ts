@@ -166,35 +166,15 @@ describe('twitch API', () => {
     expect((await call('POST', '/api/twitch/client-id', { clientId: 'other' })).status).toBe(200);
   });
 
-  it('GET reports the secrets status (state and backend only) and flags an insecure store', async () => {
+  it('GET reports the secrets status (state and backend only)', async () => {
     const r = await call('GET', '/api/twitch');
     expect(r.body.secrets).toEqual({ state: 'ready', backend: 'fake' });
-    api.getTwitch().stop();
-    const insecure = createFakeBackend();
-    insecure.insecure = true;
-    api = await load(insecure);
-    expect((await call('GET', '/api/twitch')).body.secrets.state).toBe('insecure');
   });
 
   it('the fake-backend env hook only works under vitest', () => {
     expect(api.fakeBackendAllowed({ VITEST: 'true', STREAM_TOOL_SECRETS_BACKEND: 'fake' })).toBe(true);
     expect(api.fakeBackendAllowed({ STREAM_TOOL_SECRETS_BACKEND: 'fake' })).toBe(false);
     expect(api.fakeBackendAllowed({ VITEST: 'true' })).toBe(false);
-  });
-
-  it('runMigration moves legacy plaintext into the secrets store once, without network under tests', async () => {
-    mkdirSync(join(dir, 'local'), { recursive: true });
-    writeFileSync(join(dir, 'local', 'twitch.json'), JSON.stringify({ clientId: CID, clientSecret: SECRET, login: 'x' }));
-    writeFileSync(join(dir, 'local', 'obs.json'), JSON.stringify({ host: '127.0.0.1', password: 'OBSPW' }));
-    const logs = [];
-    const r = await api.runMigration({ log: (m) => logs.push(m) });
-    expect(r.migrated.sort()).toEqual(['obs.password', 'twitch.clientSecret']);
-    expect(api.getSecrets().get('twitch.clientSecret')).toBe(SECRET);
-    expect(readFileSync(join(dir, 'local', 'twitch.json'), 'utf8')).not.toContain(SECRET);
-    expect(readFileSync(join(dir, 'local', 'obs.json'), 'utf8')).not.toContain('OBSPW');
-    expect(logs.join('\n')).not.toContain(SECRET);
-    expect(await api.runMigration()).toBe(r);
-    expect(calls.length).toBe(0);
   });
 
   it('shares the secrets store with OBS', async () => {

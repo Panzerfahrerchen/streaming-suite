@@ -53,7 +53,7 @@ function createStore({ root, secrets }: { root: string; secrets: Secrets }): Sto
     } catch { return {}; }
   }
 
-  // file fields plus the secrets that are present; a legacy secret still in the file is ignored
+  // file fields plus the secrets that are present; a secret found in the file is ignored
   function load(): StoredTwitch {
     const out = loadFile();
     for (const k of SECRET_KEYS) delete out[k];
@@ -87,20 +87,15 @@ function createStore({ root, secrets }: { root: string; secrets: Secrets }): Sto
     // secrets first: if the keystore is unavailable this throws before anything is written
     for (const k of SECRET_KEYS) { const v = secret[k]; if (v !== undefined) secrets.set(SECRET_NAMES[k], v); }
     const base = loadFile();
-    // keystore down: legacy plaintext secrets stay in the file until migration can move them
-    if (secrets.status().state !== 'unavailable') for (const k of SECRET_KEYS) delete base[k];
+    for (const k of SECRET_KEYS) delete base[k]; // secrets never live in the file
     write({ ...base, ...plain });
   }
 
   function clearTokens(): void {
     const s = loadFile();
-    const keep: StoredTwitch = {};
-    if (secrets.status().state === 'unavailable') {
-      for (const k of SECRET_KEYS) if (k in s) keep[k] = s[k];
-    }
     for (const k of TOKEN_KEYS) delete s[k];
     for (const k of SECRET_KEYS) delete s[k];
-    write({ ...s, ...keep });
+    write(s);
     try {
       secrets.delete(SECRET_NAMES.accessToken);
       secrets.delete(SECRET_NAMES.refreshToken);

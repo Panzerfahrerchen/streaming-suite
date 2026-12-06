@@ -66,10 +66,6 @@ describe('TwitchCard', () => {
     expect(el.querySelector('a[href="/auth/twitch/start"]')).toBeNull();
     expect(el.querySelector('input[type=password]').disabled).toBe(true);
   });
-  it('an insecure secrets store shows the development-only notice', async () => {
-    await mount({ secrets: { state: 'insecure', backend: 'insecure' } });
-    expect(el.textContent).toContain('unverschlüsselt (nur Entwicklung)');
-  });
   it('a ready store shows no notice', async () => {
     await mount({ secrets: { state: 'ready', backend: 'darwin' } });
     expect(el.textContent).not.toContain('unverschlüsselt');

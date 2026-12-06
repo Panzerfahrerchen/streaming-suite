@@ -8,12 +8,11 @@ export type SecretName =
   | 'obs.password' | 'streamlabs.token' | 'streamelements.token'
   | 'alerts.donationUrl' | 'alerts.fullUrl';
 
-export type SecretsState = 'ready' | 'insecure' | 'unavailable';
+export type SecretsState = 'ready' | 'unavailable';
 
 // Where the 32-byte master key lives (OS keystore, a dev file, or an in-memory fake in tests).
 export interface SecretsBackend {
   name: string;
-  insecure?: boolean;
   denied?: boolean; // the fake backend can be told to refuse
   getMasterKey(): Buffer | null;
   createMasterKey(): Buffer;
@@ -118,7 +117,7 @@ function createSecrets({ root, backend, log = console.log }: CreateSecretsOption
         cache = {};
       }
       key = k;
-      state = backend.insecure ? 'insecure' : 'ready';
+      state = 'ready';
       reason = undefined;
     } catch (e) {
       fail(e instanceof SecretsUnavailableError ? e.message : `backend error (${errorMessage(e)})`);
@@ -141,7 +140,7 @@ function createSecrets({ root, backend, log = console.log }: CreateSecretsOption
   }
 
   function writable(): void {
-    if (state !== 'ready' && state !== 'insecure') {
+    if (state !== 'ready') {
       throw new SecretsUnavailableError(reason || 'secrets unavailable');
     }
   }
