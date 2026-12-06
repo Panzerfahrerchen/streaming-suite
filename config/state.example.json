@@ -1,0 +1,55 @@
+{
+  "__global__": {
+    "resolution": {
+      "label": "1080p",
+      "width": 1920,
+      "height": 1080
+    }
+  },
+  "starting": {
+    "text": {
+      "headline": "Test Headline"
+    },
+    "timer.config": {
+      "mode": "countdown",
+      "seconds": 300
+    }
+  },
+  "intermission": {
+    "text": {
+      "headline": "Be Right Back",
+      "subtext": "Grabbing a coffee..."
+    }
+  },
+  "just-chatting": {
+    "text": {
+      "headline": "Just Chatting",
+      "subtext": "Hanging out with you"
+    }
+  },
+  "ending": {
+    "text": {
+      "headline": "Stream Ended",
+      "subtext": "Thanks for watching!"
+    }
+  },
+  "game": {
+    "cam.update": {
+      "position": "top-left",
+      "shape": "16:9"
+    }
+  },
+  "timer": {
+    "timer.config": {
+      "mode": "countdown",
+      "seconds": 300
+    }
+  },
+  "alert": {
+    "alert.update": {
+      "headline": "!",
+      "subtext": "",
+      "visible": false
+    }
+  }
+}

@@ -1,0 +1,23 @@
+#scene-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg, transparent);
+  color: var(--fg, #ffffff);
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+
+.usable {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+html, body { margin: 0; padding: 0; background: transparent; }

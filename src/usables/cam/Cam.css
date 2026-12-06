@@ -1,0 +1,20 @@
+.cam { position: absolute; overflow: hidden; }
+
+.cam-fullscreen     { inset: 0; }
+.cam-top-left       { top: 0; left: 0; width: 50%; height: 50%; }
+.cam-top-right      { top: 0; right: 0; width: 50%; height: 50%; }
+.cam-middle-left    { top: 25%; left: 0; width: 50%; height: 50%; }
+.cam-middle-right   { top: 25%; right: 0; width: 50%; height: 50%; }
+.cam-bottom-left    { bottom: 0; left: 0; width: 50%; height: 50%; }
+.cam-bottom-right   { bottom: 0; right: 0; width: 50%; height: 50%; }
+
+.cam-shape-16-9    { aspect-ratio: 16 / 9; }
+.cam-shape-4-3     { aspect-ratio: 4 / 3; }
+.cam-shape-square { aspect-ratio: 1 / 1; }
+.cam-shape-circle { aspect-ratio: 1 / 1; border-radius: 50%; }
+.cam-fullscreen.cam-shape-16-9    { aspect-ratio: auto; }
+.cam-fullscreen.cam-shape-4-3     { aspect-ratio: auto; }
+.cam-fullscreen.cam-shape-square  { aspect-ratio: auto; }
+.cam-fullscreen.cam-shape-circle  { aspect-ratio: auto; border-radius: 0; }
+
+.cam-frame { position: relative; width: 100%; height: 100%; box-sizing: border-box; border: 4px solid var(--main, #D3A54A); background: transparent; overflow: hidden; }

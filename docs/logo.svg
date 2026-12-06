@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="120" height="120" fill="none" stroke="#D3A54A" role="img" aria-label="Streaming Suite">
+  <circle r="92" stroke-width="10"/>
+  <circle r="62" stroke-width="10" stroke-dasharray="40 18"/>
+  <circle r="26" fill="#D3A54A" stroke="none"/>
+</svg>

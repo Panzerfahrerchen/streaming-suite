@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": false,
+    "erasableSyntaxOnly": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src",
+    "shared",
+    "scripts",
+    "vite.config.ts",
+    "server/vitePlugin.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "exports",
+    "release-out",
+    "src/**/*.test.*",
+    "scripts/**/*.test.*"
+  ]
+}

@@ -1,0 +1,31 @@
+/* Shared by the wizard's step 3 and the Look screen. Only tokens from theme.css, so both grounds work. */
+.look .ruled { border-top: 1px solid var(--line); padding-top: 18px; }
+.look .accents { display: flex; gap: 8px; flex-wrap: wrap; }
+.look .acc, .wiz .acc { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px 4px 6px; border-radius: 8px; background: var(--field); border: 2px solid var(--line); color: var(--text); font: 600 14px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; }
+.look .acc.on, .wiz .acc.on { border-color: var(--p-main); }
+.look .acc .sw, .wiz .acc .sw { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); }
+.color-custom { display: flex; align-items: center; gap: 8px; }
+.color-custom input[type='color'] { width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.color-custom .hex { width: 120px; }
+.opt-note { font-weight: 400; color: var(--muted); }
+.dropzone { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border: 1px dashed var(--ui-border); border-radius: 10px; }
+.logo-thumb { width: 56px; height: 56px; object-fit: contain; border-radius: 50%; border: 1px solid var(--line); background: var(--ground); }
+.look-preview { flex: 0 0 440px; display: flex; flex-direction: column; gap: 10px; }
+.look-preview .frame-box { position: relative; width: 440px; height: 248px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--ground); }
+.look-preview iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(.22917); transform-origin: 0 0; pointer-events: none; }
+.look-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.look-layout > .look { flex: 1 1 360px; min-width: 0; }
+.bg-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.bg-opt { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 10px; background: var(--field); border: 2px solid var(--line); color: var(--text); font: 600 14px 'Instrument Sans', system-ui, sans-serif; cursor: pointer; text-align: left; }
+.bg-opt[aria-checked='true'] { border-color: var(--p-main); }
+.bg-opt .thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: var(--ground); border: 1px solid var(--line); }
+.bg-opt .thumb > * { position: absolute; }
+.slider-row { display: flex; align-items: center; gap: 14px; }
+.slider-row input[type='range'] { flex: 1 1 auto; accent-color: var(--main); }
+.slider-row output { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+/* narrow screens: a smaller preview (design box 1920 px scaled to 280 px) so the page never scrolls sideways */
+@media (max-width: 559px) {
+  .look-preview { flex: 0 1 280px; max-width: 100%; }
+  .look-preview .frame-box { width: 280px; max-width: 100%; height: 158px; }
+  .look-preview iframe { transform: scale(.14583); }
+}

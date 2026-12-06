@@ -1,0 +1,43 @@
+{
+  "name": "streaming-suite",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Streaming Suite: stream scenes for OBS Browser Sources, edited live from one control panel.",
+  "license": "MIT",
+  "main": "dist/server/index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "prebuild:server": "node -e \"fs.rmSync('dist/server',{recursive:true,force:true})\"",
+    "build:server": "tsc -p tsconfig.server.json",
+    "start": "node dist/server/index.js",
+    "pretest": "npm run build:server",
+    "test": "vitest run",
+    "render:stinger": "node scripts/render-stinger.ts",
+    "shots": "node scripts/shots.ts",
+    "narrow": "node scripts/narrow-check.ts",
+    "preview": "npm run build && node dist/server/index.js",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.test.json",
+    "shots:baseline": "node scripts/shots.ts --out exports/shots/baseline",
+    "shots:diff": "node scripts/shots-diff.ts",
+    "smoke": "node scripts/smoke-release.ts"
+  },
+  "type": "module",
+  "devDependencies": {
+    "@types/chai": "^5.2.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "jsdom": "^25.0.1",
+    "playwright-core": "^1.65.1",
+    "typescript": "~5.9",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

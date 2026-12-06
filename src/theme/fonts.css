@@ -1,0 +1,19 @@
+@font-face {
+  font-family: 'Unbounded';
+  src: url('/fonts/Unbounded.ttf') format('truetype');
+  font-weight: 200 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Caveat Brush';
+  src: url('/fonts/CaveatBrush.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('/fonts/InstrumentSans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+}

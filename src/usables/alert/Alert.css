@@ -1,0 +1,46 @@
+.alert { align-items: flex-start; justify-content: flex-start; padding: 24px; }
+.alert-banner {
+  display: flex; align-items: stretch; gap: 0;
+  background: var(--ground); border: 1px solid var(--line);
+  position: relative; overflow: hidden;
+  color: var(--text); width: max-content;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+/* ring block: a main-colour block, the rings centred on its left edge so the right half opens toward the text */
+.alert-block { position: relative; flex: none; width: 96px; background: var(--main); overflow: hidden; }
+.alert-block .rings { position: absolute; left: -100px; top: 50%; margin-top: -100px; width: 200px; height: 200px; }
+.alert-text { padding: 20px 40px 20px 28px; position: relative; }
+.alert-banner .mk { align-self: center; margin-right: 24px; }
+.alert-label { font-size: 20px; color: var(--main-text); margin-bottom: 6px; }
+.alert-name { font-size: 36px; }
+.alert-banner[data-phase='in'] { animation: card-in 600ms cubic-bezier(.2, .8, .2, 1) both; }
+.alert-banner[data-phase='leaving'] { animation: card-out 450ms cubic-bezier(.2, .8, .2, 1) both; }
+.alert-extra { font-size: 26px; color: var(--text); margin-top: 6px; }
+
+/* Just Chatting: inverted card under the chat column, an 8px main-colour bar on the left */
+.alert-banner.compact {
+  align-items: center; gap: 20px; box-sizing: border-box;
+  width: 100%; padding: 20px 28px 20px 36px; border: 0; background: var(--text); color: var(--ground);
+}
+.alert-banner.compact::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--main); }
+.alert-banner.compact .alert-label { font-size: 20px; color: var(--card-muted); margin: 0 0 4px; }
+.alert-banner.compact .alert-name { font-size: 26px; overflow-wrap: anywhere; }
+.alert-banner.compact .alert-extra { font-size: 22px; color: var(--card-muted); margin-top: 6px; }
+.alert-banner.compact[data-phase='in'] { animation-name: alert-in-right; }
+.alert-banner.compact[data-phase='leaving'] { animation-name: alert-out-right; }
+@keyframes alert-in-right { from { transform: translateX(110%); } to { transform: translateX(0); } }
+@keyframes alert-out-right { from { transform: translateX(0); } to { transform: translateX(110%); } }
+
+/* placement: the banner slides in from the edge nearest its spot (same timing as card-in / card-out) */
+[data-from='left'] .alert-banner:not(.compact)[data-phase='in'] { animation-name: card-in; }
+[data-from='left'] .alert-banner:not(.compact)[data-phase='leaving'] { animation-name: card-out; }
+[data-from='right'] .alert-banner:not(.compact)[data-phase='in'] { animation-name: alert-in-right; }
+[data-from='right'] .alert-banner:not(.compact)[data-phase='leaving'] { animation-name: alert-out-right; }
+[data-from='top'] .alert-banner:not(.compact)[data-phase='in'] { animation-name: alert-in-top; }
+[data-from='top'] .alert-banner:not(.compact)[data-phase='leaving'] { animation-name: alert-out-top; }
+[data-from='bottom'] .alert-banner:not(.compact)[data-phase='in'] { animation-name: alert-in-bottom; }
+[data-from='bottom'] .alert-banner:not(.compact)[data-phase='leaving'] { animation-name: alert-out-bottom; }
+@keyframes alert-in-top { from { transform: translateY(-160%); } to { transform: translateY(0); } }
+@keyframes alert-out-top { from { transform: translateY(0); } to { transform: translateY(-160%); } }
+@keyframes alert-in-bottom { from { transform: translateY(160%); } to { transform: translateY(0); } }
+@keyframes alert-out-bottom { from { transform: translateY(0); } to { transform: translateY(160%); } }

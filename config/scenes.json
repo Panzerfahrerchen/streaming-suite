@@ -1,0 +1,9 @@
+{
+     "starting":         { "name": "Starting", "layout": "starting",      "url": "http://localhost:4000/scenes/starting/",         "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "text" }, { "usable": "timer" } ] },
+     "intermission":     { "name": "Intermission", "layout": "intermission", "url": "http://localhost:4000/scenes/intermission/",     "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "text" } ] },
+     "just-chatting": { "name": "Just Chatting", "layout": "talk", "url": "http://localhost:4000/scenes/just-chatting/", "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "cam" }, { "usable": "text" } ] },
+     "game":             { "name": "Game", "layout": "game",          "url": "http://localhost:4000/scenes/game/",            "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "cam" }, { "usable": "text" } ] },
+     "ending":           { "name": "Ending", "layout": "ending",        "url": "http://localhost:4000/scenes/ending/",          "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "text" } ] },
+     "alert":            { "name": "Alert", "group": "tools", "layout": "alert",         "url": "http://localhost:4000/scenes/alert/",           "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [ { "usable": "alert" } ] },
+     "chat":             { "name": "Chat overlay",  "url": "http://localhost:4000/scenes/chat/",            "layout": "chat", "theme": { "bg": "transparent", "fg": "#ffffff" }, "usables": [] }
+}

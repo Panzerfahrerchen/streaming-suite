@@ -1,0 +1,17 @@
+.infocard {
+  display: flex; align-items: center; gap: 28px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 24px 40px 24px 24px; color: var(--text); width: max-content;
+}
+/* the command tag on the left */
+.infocard-cmd { box-sizing: border-box; min-width: 184px; padding: 10px 16px; border-radius: 4px; background: var(--main); color: var(--ink-on-main); font-size: 24px; text-align: center; }
+.infocard-title { font-size: 28px; font-weight: 700; }
+.infocard-sub { font-size: 24px; color: var(--muted); }
+/* Intermission (main-colour ground): the card is in the ground colour, the tag in the text colour */
+.infocard.on-main { background: var(--ground); }
+.infocard.on-main .infocard-cmd { background: var(--text); color: var(--ground); }
+
+.infocard[data-phase='entering'] { animation: card-in 600ms cubic-bezier(.2, .8, .2, 1) both; }
+.infocard[data-phase='exiting'] { animation: card-out 450ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes card-in { from { transform: translateX(-110%); } to { transform: translateX(0); } }
+@keyframes card-out { from { transform: translateX(0); } to { transform: translateX(-110%); } }

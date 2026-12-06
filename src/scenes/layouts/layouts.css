@@ -1,0 +1,33 @@
+.ground-transparent { background: transparent; }
+
+.column { left: 128px; top: 240px; width: 940px; display: flex; flex-direction: column; gap: 36px; }
+.column .kicker { font-size: 24px; }
+.column .headline { font-size: 85px; }
+
+.dot { display: inline-block; width: 10px; height: 10px; margin-right: 12px; border-radius: 50%; background: var(--accent-fill); }
+
+/* talk */
+.talk-ground > * { position: absolute; }
+.talk-ground {
+  left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  /* even-odd: the outer box minus the 1200x676 cam frame at (80,160) */
+  clip-path: polygon(evenodd, 0 0, 1920px 0, 1920px 1080px, 0 1080px, 0 0, 80px 160px, 1280px 160px, 1280px 836px, 80px 836px, 80px 160px);
+}
+.talk-chip {
+  left: 80px; top: 56px; font-size: 24px; padding: 10px 26px;
+  background: var(--main); color: var(--ink-on-main); border-radius: 6px;
+}
+.talk-plate-row { left: 80px; top: 864px; display: flex; align-items: center; gap: 28px; }
+.talk-plate { font-size: 30px; padding: 16px 28px; background: var(--main); color: var(--ink-on-main); border-radius: 6px; }
+.chat {
+  left: 1344px; top: 160px; width: 496px; height: 676px; box-sizing: border-box;
+  background: var(--surface); padding: 28px; display: flex; flex-direction: column; gap: 24px; overflow: hidden;
+}
+.talk-alert { left: 1344px; top: 860px; width: 496px; overflow: hidden; }
+.chat-label { font-size: 20px; color: var(--main-text); }
+
+.chat-standalone { display: flex; flex-direction: column; }
+
+/* game */
+.game-tag { left: 48px; top: 48px; display: flex; align-items: center; background: var(--ground); color: var(--text); font-size: 20px; padding: 10px 20px; }
+.game-plate { font-size: 16px; padding: 10px 18px; background: var(--main); color: var(--ink-on-main); }

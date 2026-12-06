@@ -1,0 +1,4 @@
+{
+  "redirectUri": "http://localhost:4000/auth/twitch/callback",
+  "scopes": ["moderator:read:followers", "bits:read", "user:read:chat", "user:write:chat", "channel:manage:broadcast"]
+}

@@ -1,0 +1,94 @@
+name: Release
+
+# Three ways to release:
+#  - Actions tab > Release > "Run workflow" on main with a bump (patch/minor/major): computes the next
+#    version from the latest tag, tests, builds, tags and publishes. No git CLI needed.
+#  - The same with an exact version (e.g. v1.2.3), which wins over the bump.
+#  - Push a version tag yourself (git tag v1.0.0 && git push origin v1.0.0).
+# "Run workflow" with bump "none" and no version only builds the zips as a downloadable artifact.
+# After publishing, the workflow commits package.json + package-lock.json at the released version to main.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump from the latest tag (none = build the zips only, no release)
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+      version:
+        description: Exact version instead of a bump (vX.Y.Z, optional)
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # tags are needed to compute the next version
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Resolve version
+        id: v
+        env:
+          BUMP: ${{ inputs.bump }}
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          V=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            V="$GITHUB_REF_NAME"
+          elif [ -n "$VERSION_INPUT" ]; then
+            V="$VERSION_INPUT"
+          elif [ -n "$BUMP" ] && [ "$BUMP" != "none" ]; then
+            V=$(node scripts/next-version.ts "$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)" "$BUMP")
+          fi
+          if [ -n "$V" ]; then
+            node scripts/next-version.ts --check "$V"
+            if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+              [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "Releases are cut from main only"; exit 1; }
+              if git rev-parse -q --verify "refs/tags/$V" >/dev/null; then echo "Tag $V already exists"; exit 1; fi
+            fi
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Releasing: ${V:-nothing (artifact only)}"
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Package (macOS arm64 + Windows x64, each with a bundled Node)
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: node scripts/package-release.ts --version "${VERSION:-$GITHUB_REF_NAME}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-zips
+          path: release-out/*.zip
+      - name: Publish GitHub Release
+        if: steps.v.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          TARGET=()
+          [[ "$GITHUB_REF" == refs/tags/v* ]] || TARGET=(--target "$GITHUB_SHA")
+          gh release create "$VERSION" release-out/*.zip --title "$VERSION" --generate-notes "${TARGET[@]}"
+      - name: Sync package.json on main to the released version
+        if: steps.v.outputs.version != ''
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          npm version "${VERSION#v}" --no-git-tag-version --allow-same-version
+          if git diff --quiet; then echo "package.json already at ${VERSION#v}"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: release ${VERSION}"
+          git push origin main

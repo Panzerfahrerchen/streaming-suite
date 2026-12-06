@@ -1,0 +1,166 @@
+@import './fonts.css';
+
+/* Defaults for the first paint (Dunkel, Messing, Eis); useThemeVars writes the user's values over them. */
+:root {
+  --ground: #0F1013;
+  --surface: #17191D;
+  --line: #24262C;
+  --muted: #8D929C;
+  --body: #C9CCD3;
+  --text: #F2F3F5;
+  --card-muted: #4A4E57;
+  --chat-box: rgba(15, 16, 19, .88);
+  --main: #D3A54A;
+  --main-text: #D3A54A;
+  --ink-on-main: #0F1013;
+  --accent: #A8E6FF;       /* the accent as text or outline: readable on the ground */
+  --accent-fill: #A8E6FF;  /* the picked accent, for fills */
+  --ink-on-accent: #0F1013;
+  --rings: #463A22;
+  --rings-on-main: #A8843E;
+  /* control panel */
+  --p-main: #D3A54A;
+  --p-accent: #A8E6FF;
+  --warn: #F0883E;
+  --field: #0B0B0D;
+  --bar: #0C0D0F;
+  --ui-border: #757679;
+  --btn-border: #38393C;
+  --sel: #312D23;
+  --stand-a: #4F432B;
+  --stand-b: #435761;
+}
+
+/* 1920x1080 design box; Scene.tsx scales it to the canvas resolution. */
+.stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  color: var(--text);
+}
+.stage > * { position: absolute; }
+
+.h {
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  line-height: .92;
+  white-space: pre-line;
+}
+.m {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.mk {
+  display: inline-block;
+  font-family: 'Caveat Brush', cursive;
+  color: var(--accent);
+  padding: 6px 12px;
+  white-space: nowrap;
+  transform: rotate(var(--rot, -5deg));
+}
+
+/* write-on: driven by data-phase from useMarkerPhase. .write-on is the same effect
+   for non-text parts of a note (the arrow); .rtl draws right to left. */
+.mk[data-phase='hidden'], .write-on[data-phase='hidden'] { clip-path: inset(0 100% 0 0); opacity: 1; }
+.write-on.rtl[data-phase='hidden'] { clip-path: inset(0 0 0 100%); }
+.mk[data-phase='writing'], .write-on[data-phase='writing'] { clip-path: inset(0 0 0 0); transition: clip-path 1.2s cubic-bezier(.6, .1, .4, 1); }
+.mk[data-phase='shown'], .write-on[data-phase='shown'] { clip-path: inset(0 0 0 0); }
+.mk[data-phase='fading'], .write-on[data-phase='fading'] { clip-path: inset(0 0 0 0); opacity: 0; transition: opacity .6s; }
+
+/* tape strip under a note: rolls on, then the note is written on it; reverse on exit */
+.tape { display: inline-block; align-self: flex-start; background: var(--ground); padding: 8px 24px; transform: rotate(-3deg); }
+.tape[data-phase='hidden'] { clip-path: inset(0 100% 0 0); }
+.tape[data-phase='writing'], .tape[data-phase='shown'] { clip-path: inset(0 0 0 0); transition: clip-path .6s cubic-bezier(.4, 0, .2, 1); }
+.tape[data-phase='fading'] { clip-path: inset(0 100% 0 0); transition: clip-path .6s cubic-bezier(.4, 0, .2, 1) .6s; }
+.mk.after-tape[data-phase='writing'] { transition: clip-path 1.2s cubic-bezier(.6, .1, .4, 1) .6s; }
+
+/* top bar (Starting, Ending): three bars in the main colour, fading out to the right */
+.topbars { left: 0; top: 0; display: flex; gap: 12px; height: 20px; animation: topbars-in 700ms cubic-bezier(.2, .8, .2, 1) both; }
+.topbars i { display: block; height: 20px; background: var(--main); }
+.topbars i:nth-child(1) { width: 440px; }
+.topbars i:nth-child(2) { width: 96px; opacity: .45; }
+.topbars i:nth-child(3) { width: 28px; opacity: .2; }
+
+.footer {
+  left: 128px;
+  right: 128px;
+  bottom: 64px;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 28px;
+  border-top: 2px solid var(--line);
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-block;
+  background: var(--main);
+  color: var(--ink-on-main);
+  font-size: 52px;
+  padding: 12px 36px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 12px;
+}
+
+/* kicker: a slanted slash in the main colour (the current text colour on the main-colour Intermission), then the text */
+.kicker-line { display: flex; align-items: center; gap: 14px; }
+.kicker-line .slash { display: block; flex: none; width: 5px; height: 30px; background: var(--main); transform: skewX(-20deg); }
+.kicker-line.on-main .slash { background: currentColor; }
+
+/* rings motif ("Orbit"): colour via currentColor, the dot uses --main. Spin comes from the groups inside. */
+.rings { fill: none; }
+.rings .cw { animation: spin 120s linear infinite; }
+.rings .ccw { animation: spin 90s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .rings .cw, .rings .ccw { animation: none; } }
+
+/* Hero group (Starting, Ending): zero-size anchor at the shared centre; rings, ring and logo are placed around it. */
+.hero { left: 1400px; top: 540px; width: 0; height: 0; }
+.hero > * { position: absolute; }
+.hero .rings { left: -600px; top: -600px; width: 1200px; height: 1200px; }
+.hero .logo-ring {
+  left: -288px; top: -288px; width: 576px; height: 576px; box-sizing: border-box;
+  border: 6px solid var(--main); border-radius: 50%; padding: 36px; background: var(--ground);
+}
+.hero .logo-ring img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+.hero .logo-disc { left: -96px; top: -96px; width: 192px; height: 192px; border-radius: 50%; background: var(--main); }
+
+/* scene background (one setting for every opaque scene) */
+.scene-bg { left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+.scene-bg > * { position: absolute; }
+.scene-bg.on-main { background: var(--main); --rings: var(--rings-on-main); }
+.scene-bg .bg-diagonal { inset: 0; background: repeating-linear-gradient(135deg, var(--rings) 0 2px, transparent 2px 44px); }
+/* the pattern leaves the rings alone: nothing is drawn inside a circle (--hx, --hy, --hr) around them */
+.scene-bg .bg-diagonal, .scene-bg .bg-grid {
+  --clear: radial-gradient(circle at var(--hx, -9999px) var(--hy, -9999px), transparent var(--hr, 0px), #000 calc(var(--hr, 0px) + 1px));
+}
+.scene-bg .bg-diagonal { -webkit-mask-image: var(--clear); mask-image: var(--clear); }
+.scene-bg .bg-diagonal::after {
+  content: ''; position: absolute; left: -200px; top: -700px; width: 520px; height: 2600px;
+  background: var(--main); opacity: .08; transform: rotate(45deg);
+}
+:root[data-ground='light'] .scene-bg .bg-diagonal::after { opacity: .14; }
+.scene-bg.on-main .bg-diagonal::after { display: none; }
+.scene-bg .bg-grid {
+  inset: 0;
+  background-image: radial-gradient(var(--rings) 3px, transparent 3.4px);
+  background-size: 32px 32px;
+  -webkit-mask-image: linear-gradient(135deg, transparent 35%, #000 100%), var(--clear);
+  mask-image: linear-gradient(135deg, transparent 35%, #000 100%), var(--clear);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.scene-bg .bg-media { inset: 0; object-fit: cover; width: 100%; height: 100%; }
+.scene-bg .bg-veil { inset: 0; background: var(--ground); opacity: var(--veil, .15); }
+.scene-bg .bg-edge { left: 0; top: 0; bottom: 0; width: 24px; background: var(--main); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes topbars-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
