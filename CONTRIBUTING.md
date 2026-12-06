@@ -24,7 +24,7 @@ npm run smoke        # assemble a release folder, boot it and probe it (needs a 
   after changing `server/`. `npm start`, `npm run shots`, `npm run render:stinger` and the sandbox
   run the compiled `dist/server/`, so run `npm run build` again after editing `server/`.
 - Needs a Node with a global `WebSocket` (22.4 or newer). The helper scripts in `scripts/` are TypeScript and
-  run as `node scripts/<name>.ts` (Node's built-in type stripping), which needs Node 22.18 or newer.
+  run as `node scripts/<name>.ts` (Node's built-in type stripping), which needs Node 22.18 or newer. CI and the bundled releases use Node 26.
 - `STREAM_TOOL_ROOT` points the server at another data directory (handy for throwaway tests).
   `STREAM_TOOL_NO_CHAT=1` stops the chat reader and the Twitch startup check from connecting.
 

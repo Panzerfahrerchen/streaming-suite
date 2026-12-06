@@ -117,7 +117,7 @@ Keychain or a Windows DPAPI file. Streaming Suite only answers on the computer i
 
 ## Development
 
-Node 22.4 or newer.
+Node 22.18 or newer; CI and the bundled releases use Node 26.
 
 ```bash
 npm install

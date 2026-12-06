@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { errorMessage } from '../server/errors.ts';
 import { scanTree } from './check-release-secrets.ts';
 
-export const NODE_VERSION = '22.12.0';
+export const NODE_VERSION = '26.14.0';
 
 // Allowlist: only these paths go into a release. `optional` ones may be absent.
 export const INCLUDE = [

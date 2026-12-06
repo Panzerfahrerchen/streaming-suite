@@ -50,7 +50,7 @@ body:
     attributes:
       label: Environment
       description: Operating system, browser and Node version if relevant.
-      placeholder: macOS 15, Chrome 130, Node 22.18
+      placeholder: macOS 15, Chrome 130, Node 26
   - type: textarea
     id: logs
     attributes:
