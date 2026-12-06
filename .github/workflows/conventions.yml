@@ -1,0 +1,45 @@
+# Enforces conventional branch names, PR titles (the squash commit) and commit messages.
+name: Conventions
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TYPES: feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
+      BRANCH: ${{ github.head_ref }}
+      TITLE: ${{ github.event.pull_request.title }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.url }}
+    steps:
+      - name: Check branch name, PR title and commits
+        run: |
+          fail=0
+          commit_re="^(${TYPES})(\([a-z0-9._/-]+\))?!?: .+"
+          branch_re="^((${TYPES}|hotfix|release)/[a-z0-9][a-z0-9._-]*|dependabot/.+)$"
+
+          if [[ ! "$BRANCH" =~ $branch_re ]]; then
+            echo "::error::Branch '$BRANCH' must look like type/short-description (types: ${TYPES//|/, }, hotfix, release), lowercase."
+            fail=1
+          fi
+          if [[ ! "$TITLE" =~ $commit_re ]]; then
+            echo "::error::PR title '$TITLE' must follow Conventional Commits, e.g. 'feat(scenes): add stinger'."
+            fail=1
+          fi
+          while IFS= read -r subject; do
+            [[ "$subject" == Merge\ * ]] && continue
+            if [[ ! "$subject" =~ $commit_re ]]; then
+              echo "::error::Commit '$subject' must follow Conventional Commits."
+              fail=1
+            fi
+          done < <(gh api "$PR_URL/commits" --paginate --jq '.[].commit.message | split("\n")[0]')
+          exit $fail
