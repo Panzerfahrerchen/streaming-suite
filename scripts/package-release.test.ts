@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assemble, addRuntime, verifyClean, INCLUDE, TARGETS } from './package-release.ts';
@@ -16,6 +16,27 @@ beforeEach(() => {
     'config/twitch.json', 'config/scenes.json', 'config/state.example.json', 'package.json', 'README.md', 'LICENSE', 'release/start.command', 'release/start.bat']) put(f);
   // local / dev things that must never ship
   for (const f of ['state.json', 'local/twitch.json', 'node_modules/x/index.js', '.git/config', 'src/main.jsx', 'server/index.js', 'docs/plan.md', '.env', 'exports/a.png']) put(f, 'SECRET');
+});
+
+describe('assemble version stamp', () => {
+  const shipped = () => JSON.parse(readFileSync(join(out, 'package.json'), 'utf8'));
+  beforeEach(() => { put('package.json', JSON.stringify({ name: 'streaming-suite', version: '0.0.0', scripts: { start: 'x' } })); });
+
+  it('stamps a tag into the shipped package.json and leaves the source alone', () => {
+    assemble({ root, outDir: out, target: 'darwin-arm64', version: 'v1.2.3' });
+    expect(shipped()).toEqual({ name: 'streaming-suite', version: '1.2.3', scripts: { start: 'x' } });
+    expect(JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version).toBe('0.0.0');
+  });
+  it('accepts a bare number and a prerelease', () => {
+    assemble({ root, outDir: out, target: 'darwin-arm64', version: '2.0.0-rc.1' });
+    expect(shipped().version).toBe('2.0.0-rc.1');
+  });
+  it('keeps the placeholder for no version, a branch name or junk', () => {
+    for (const v of [undefined, 'main', 'dev', 'v1.2', 'v1.2.3; rm -rf /']) {
+      assemble({ root, outDir: out, target: 'darwin-arm64', version: v });
+      expect(shipped().version).toBe('0.0.0');
+    }
+  });
 });
 
 describe('assemble', () => {
