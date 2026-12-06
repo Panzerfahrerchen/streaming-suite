@@ -6,12 +6,10 @@ import type { BroadcastRequest, ScenesConfig, StatePatchRequest, StateTree, Time
 import { ChatClient } from './chat/client.js';
 import { testMessage } from './chat/testMessages.js';
 import { errorCode } from './errors.js';
-import type { FetchFn } from './http.js';
 import { createTwitch, type CreateTwitchOptions, type Twitch } from './twitch/index.js';
 import { createSecrets, type Secrets, type SecretsBackend } from './secrets/index.js';
 import { selectBackend } from './secrets/backends/index.js';
 import { createFakeBackend } from './secrets/backends/fake.js';
-import { migrate, type MigrateResult } from './secrets/migrate.js';
 import { createObs, type CreateObsOptions, type Obs } from './obs/index.js';
 import { createSetupRoutes } from './setup/index.js';
 import { createAlertEmbed, type AlertEmbed } from './alerts/embed.js';
@@ -128,43 +126,20 @@ let secrets: Secrets | null = null;
 function fakeBackendAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
   return !!env.VITEST && env.STREAM_TOOL_SECRETS_BACKEND === 'fake';
 }
-let secretsBackend: SecretsBackend | null = null;
-let twitchFetch: FetchFn = globalThis.fetch;
 function getSecrets(backend?: SecretsBackend): Secrets {
   if (!secrets) {
     if (!backend && fakeBackendAllowed()) {
       backend = createFakeBackend();
     }
-    secretsBackend = backend || selectBackend({ root: ROOT });
-    secrets = createSecrets({ root: ROOT, backend: secretsBackend });
+    secrets = createSecrets({ root: ROOT, backend: backend || selectBackend({ root: ROOT }) });
     secrets.init();
   }
   return secrets;
 }
 
-// Legacy plaintext (local/twitch.json, local/obs.json) is moved into the secrets store once,
-// before Twitch and OBS start. Under STREAM_TOOL_NO_CHAT (tests) no network call is made.
-// Only the names of moved keys are logged.
-let migration: Promise<MigrateResult> | null = null;
-function runMigration({ log = console.log, migrateFn = migrate }: { log?: (message: string) => void; migrateFn?: typeof migrate } = {}): Promise<MigrateResult> {
-  if (!migration) {
-    const s = getSecrets();
-    migration = Promise.resolve().then(() => migrateFn({
-      root: ROOT, secrets: s, backend: secretsBackend,
-      fetch: process.env.STREAM_TOOL_NO_CHAT ? null : twitchFetch, log
-    })).catch((e: unknown): MigrateResult => { log(`[migrate] failed: ${errorCode(e) || 'error'}`); return { migrated: [], clientId: 'missing' }; })
-      .then((r) => {
-        // an already-open panel must see the migrated / recovered state
-        try { if (twitch) twitch.refreshStatus(); } catch (e) { log(`[migrate] status refresh failed: ${errorCode(e) || 'error'}`); }
-        return r;
-      });
-  }
-  return migration;
-}
-
-// Run `start` only after migration settled; nothing it throws can become an unhandled rejection.
-function startAfterMigration(start: () => unknown, log: (message: string) => void = console.log): Promise<unknown> {
-  return runMigration({ log }).then(() => start())
+// Run `start` without letting anything it throws become an unhandled rejection; only the error code is logged.
+function startSafely(start: () => unknown, log: (message: string) => void = console.log): Promise<unknown> {
+  return Promise.resolve().then(() => start())
     .catch((e: unknown) => log(`[start] failed: ${errorCode(e) || 'error'}`));
 }
 
@@ -175,7 +150,6 @@ type ObsDeps = Pick<CreateObsOptions, 'WebSocket' | 'log'> & { secretsBackend?: 
 function getTwitch(deps?: Partial<TwitchDeps>): Twitch {
   if (!twitch) {
     const { secretsBackend: injected, ...rest } = deps || {};
-    if (rest.fetch) twitchFetch = rest.fetch;
     twitch = createTwitch({
       root: ROOT, emitEvent, setState, collectBody,
       getGlobals: () => loadState().__global__ || {},
@@ -188,7 +162,7 @@ function getTwitch(deps?: Partial<TwitchDeps>): Twitch {
 }
 function startTwitch(): Twitch {
   const t = getTwitch();
-  if (!process.env.STREAM_TOOL_NO_CHAT) startAfterMigration(() => t.start());
+  if (!process.env.STREAM_TOOL_NO_CHAT) startSafely(() => t.start());
   return t;
 }
 
@@ -208,7 +182,7 @@ function getObs(deps?: Partial<ObsDeps>): Obs {
 }
 function startObs(): Obs {
   const o = getObs();
-  if (!process.env.STREAM_TOOL_NO_CHAT) startAfterMigration(() => o.start());
+  if (!process.env.STREAM_TOOL_NO_CHAT) startSafely(() => o.start());
   return o;
 }
 
@@ -460,6 +434,6 @@ function route(req: IncomingMessage, res: ServerResponse): boolean {
 }
 
 export {
-  route, getState, setState, broadcast, emitEvent, getChat, startChat, getTwitch, getSecrets, runMigration, startAfterMigration, fakeBackendAllowed, startTwitch, getObs, startObs, startAlertEmbed, sseClients,
+  route, getState, setState, broadcast, emitEvent, getChat, startChat, getTwitch, getSecrets, startSafely, fakeBackendAllowed, startTwitch, getObs, startObs, startAlertEmbed, sseClients,
   state, scenesConfig
 };

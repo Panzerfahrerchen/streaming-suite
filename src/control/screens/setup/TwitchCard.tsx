@@ -62,7 +62,6 @@ export default function TwitchCard({ twitch }: { twitch: TwitchData & { refresh:
 
   const state = status.state;
   const locked = state === 'keystore';
-  const insecure = !!secrets && secrets.state === 'insecure';
   const connected = state === 'connected';
   const hasClientId = !!(config.clientId && config.clientId.trim());
   const ready = hasSecret && hasClientId && !locked;
@@ -90,11 +89,6 @@ export default function TwitchCard({ twitch }: { twitch: TwitchData & { refresh:
       {locked && (
         <p role="alert" className="hint warn" style={{ margin: 0 }}>
           Der Schlüsselbund (macOS Keychain bzw. Windows-Datenschutz) ist nicht verfügbar oder wurde verweigert. Twitch bleibt aus, bis er wieder erreichbar ist. Entsperre ihn und starte das Tool neu. Bereits gespeicherte Zugangsdaten bleiben erhalten.
-        </p>
-      )}
-      {insecure && (
-        <p role="status" className="hint warn" style={{ margin: 0 }}>
-          Zugangsdaten werden unverschlüsselt (nur Entwicklung) gespeichert. Nicht für den Stream-Betrieb verwenden.
         </p>
       )}
 

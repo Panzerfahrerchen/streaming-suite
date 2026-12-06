@@ -79,7 +79,7 @@ server/                      the Node backend (ES modules, tests sit next to the
   guard.ts                   host/origin guards for the local-only routes
   twitch/                    Twitch connect: token manager, EventSub client, alerts, commands, store
   obs/                       OBS WebSocket (v5) client; moves the cam source to the scene's cam frame
-  secrets/                   encrypted secret store (AES-256-GCM), OS key store backends, one-time migration, redaction
+  secrets/                   encrypted secret store (AES-256-GCM), OS key store backends, redaction
   alerts/                    embed.ts: third-party alert box URLs (secrets), host check, the /api/alerts/embed/<slot>/frame redirect
   chat/                      Twitch chat reader: IRC parsing, filters, reconnecting client
   setup/                     setup wizard state and the update-check probes
@@ -239,11 +239,7 @@ server and reconnects on its own (1, 2, 4 ... up to 30 s, and when Twitch asks i
 `secrets/` keeps all credentials in `local/secrets.json`, encrypted with AES-256-GCM. The master
 key lives in the macOS login Keychain (service `stream-tool`) or, on Windows, in
 `local/masterkey.dpapi` protected by DPAPI. With no key store the store is **unavailable**:
-Twitch features stay off and the panel shows a message. For development only, on platforms
-without a key store (not macOS or Windows), `STREAM_TOOL_INSECURE_STORE=1` keeps the master key
-in plain text at `local/masterkey.insecure` (0600). `local/secrets.json` itself stays
-AES-GCM encrypted, but anyone who can read `local/` can decrypt it, so the panel shows this
-mode as insecure. Never use it for streaming. Old plaintext credentials are migrated once on startup.
+Twitch features stay off and the panel shows a message. There is no plaintext fallback.
 
 **Threat model.** This protects against other OS users, copies of the disk or backups, and
 leaks through the repo, a release zip (which never contains `local/`) or logs. It does **not**

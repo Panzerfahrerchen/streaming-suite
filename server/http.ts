@@ -4,7 +4,7 @@ import type { IncomingMessage } from 'node:http';
 // (an empty body is {}). Passed to the route modules so they share one implementation.
 export type CollectBody = (req: IncomingMessage, cb: (err: Error | null, body?: unknown) => void) => void;
 
-// The slice of fetch the Twitch and migration code uses: the real fetch fits, and tests pass a fake.
+// The slice of fetch the Twitch code uses: the real fetch fits, and tests pass a fake.
 export interface HttpResponse {
   ok: boolean;
   status: number;

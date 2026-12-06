@@ -156,7 +156,7 @@ describe('createObs', () => {
     expect(JSON.stringify(obs.status())).not.toContain('pw');
   });
 
-  it('ignores a legacy password in obs.json but leaves it in the file on save', async () => {
+  it('ignores a password found in obs.json (only the secrets store counts)', async () => {
     mkdirSync(join(root, 'local'), { recursive: true });
     writeFileSync(join(root, 'local', 'obs.json'), JSON.stringify({ host: '127.0.0.1', port: 4455, source: 'Old', password: 'legacy' }));
     FakeWS.password = 'pw'; // the connection only succeeds with the stored secret

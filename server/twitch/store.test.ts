@@ -43,7 +43,7 @@ describe('store', () => {
     expect(secrets.get('twitch.clientSecret')).toBeUndefined();
     expect(raw()).toEqual({ login: 'l' });
   });
-  it('ignores legacy secrets still sitting in twitch.json', () => {
+  it('ignores secrets found in twitch.json', () => {
     mkdirSync(join(root, 'local'));
     writeFileSync(join(root, 'local', 'twitch.json'), JSON.stringify({ clientSecret: 'old', accessToken: 'o', login: 'l' }));
     expect(store.load()).toEqual({ login: 'l' });
@@ -82,25 +82,4 @@ describe('store', () => {
     expect(readdirSync(join(root, 'local')).filter((f) => f.endsWith('.tmp'))).toEqual([]);
   });
 
-  describe('keystore unavailable with legacy plaintext secrets', () => {
-    const legacy = { clientId: 'c', clientSecret: 'LS', accessToken: 'LA', refreshToken: 'LR', login: 'x' };
-    let st;
-    beforeEach(() => {
-      mkdirSync(join(root, 'local'), { recursive: true });
-      writeFileSync(join(root, 'local', 'twitch.json'), JSON.stringify(legacy));
-      const denied = createSecrets({ root, backend: createFakeBackend({ deny: true }), log: () => {} });
-      denied.init();
-      st = createStore({ root, secrets: denied });
-    });
-    it('save of a non-secret field keeps the legacy secrets in the file; load does not serve them', () => {
-      st.save({ clientId: 'new' });
-      expect(raw()).toMatchObject({ clientId: 'new', clientSecret: 'LS', accessToken: 'LA', refreshToken: 'LR' });
-      expect(st.load()).toEqual({ clientId: 'new', login: 'x' });
-    });
-    it('clearTokens keeps the legacy secret keys in the file', () => {
-      st.clearTokens();
-      expect(raw()).toMatchObject({ clientId: 'c', clientSecret: 'LS', accessToken: 'LA', refreshToken: 'LR' });
-      expect(st.load().accessToken).toBeUndefined();
-    });
-  });
 });

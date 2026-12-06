@@ -355,8 +355,8 @@ export interface TwitchInfo {
 }
 
 export interface SecretsInfo {
-  state: 'ready' | 'unavailable' | 'insecure'; // 'insecure' = plaintext dev key file (STREAM_TOOL_INSECURE_STORE=1)
-  backend: string; // keychain | dpapi | insecure | fake | unavailable. The server's `reason` is never sent.
+  state: 'ready' | 'unavailable';
+  backend: string; // keychain | dpapi | fake | unavailable. The server's `reason` is never sent.
 }
 
 export interface TwitchSecretRequest { secret: string }

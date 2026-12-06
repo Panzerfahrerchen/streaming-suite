@@ -76,7 +76,7 @@ function createObs({ root, secrets, getState, getScenes, emitEvent = () => {}, c
   };
   const settings = (): ObsSettings & { password: string | undefined } => {
     const rest = load();
-    delete rest.password; // a legacy password in the file is ignored until migration removes it
+    delete rest.password; // the password only ever comes from the secrets store
     return { ...DEFAULTS, ...rest, host: OBS_HOST, password: secrets.get('obs.password') };
   };
 

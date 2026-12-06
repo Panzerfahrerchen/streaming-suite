@@ -110,19 +110,6 @@ describe('backend exec timeout', () => {
   });
 });
 
-describe('insecure backend', () => {
-  it('rejects a wrong-length key with SecretsUnavailableError', () => {
-    const b = selectBackend({ platform: 'linux', env: { STREAM_TOOL_INSECURE_STORE: '1' }, root });
-    b.createMasterKey();
-    writeFileSync(join(root, 'local', 'masterkey.insecure'), Buffer.alloc(8).toString('base64'));
-    expect(() => b.getMasterKey()).toThrow(SecretsUnavailableError);
-  });
-  it('creates its dir with mode 0700', () => {
-    selectBackend({ platform: 'linux', env: { STREAM_TOOL_INSECURE_STORE: '1' }, root }).createMasterKey();
-    expect(statSync(join(root, 'local')).mode & 0o777).toBe(0o700);
-  });
-});
-
 describe('selectBackend fallback', () => {
   it('linux without env is unavailable', () => {
     const b = selectBackend({ platform: 'linux', env: {}, root });
@@ -131,18 +118,10 @@ describe('selectBackend fallback', () => {
     s.init();
     expect(s.status().state).toBe('unavailable');
   });
-  it('linux with STREAM_TOOL_INSECURE_STORE=1 is insecure and 0600', () => {
-    const env = { STREAM_TOOL_INSECURE_STORE: '1' };
-    const b = selectBackend({ platform: 'linux', env, root });
-    expect(b.name).toBe('insecure');
-    const s = createSecrets({ root, backend: b, log: () => {} });
-    s.init();
-    expect(s.status().state).toBe('insecure');
-    s.set('obs.password', 'x');
-    expect(statSync(join(root, 'local', 'masterkey.insecure')).mode & 0o777).toBe(0o600);
-    const s2 = createSecrets({ root, backend: selectBackend({ platform: 'linux', env, root }), log: () => {} });
-    s2.init();
-    expect(s2.get('obs.password')).toBe('x');
-    expect(existsSync(join(root, 'local', 'secrets.json'))).toBe(true);
+  it('linux ignores STREAM_TOOL_INSECURE_STORE: there is no plaintext fallback', () => {
+    const b = selectBackend({ platform: 'linux', env: { STREAM_TOOL_INSECURE_STORE: '1' }, root });
+    expect(b.name).toBe('unavailable');
+    expect(() => b.createMasterKey()).toThrow(SecretsUnavailableError);
+    expect(existsSync(join(root, 'local', 'masterkey.insecure'))).toBe(false);
   });
 });
