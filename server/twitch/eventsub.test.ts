@@ -192,7 +192,7 @@ describe('revocation and stop', () => {
   });
 
   it('rejects lookalike hosts, other twitch hosts and plain ws', async () => {
-    for (const bad of ['wss://eventsub.wss.twitch.tv.evil.example/ws', 'wss://other.twitch.tv/ws', 'ws://eventsub.wss.twitch.tv/ws', 'not a url']) {
+    for (const bad of ['wss://eventsub.wss.twitch.tv.evil.example/ws', 'wss://other.twitch.tv/ws', 'wss://eventsub.wss.twitch.tv/other', 'ws://eventsub.wss.twitch.tv/ws', 'not a url']) {
       c.start(); FakeWS.all[FakeWS.all.length - 1].msg(welcome('S1')); await flush();
       const before = FakeWS.all.length;
       FakeWS.all[FakeWS.all.length - 1].msg({ metadata: { message_id: 'r' + before, message_type: 'session_reconnect' }, payload: { session: { reconnect_url: bad } } });
@@ -203,7 +203,7 @@ describe('revocation and stop', () => {
 
   it('stop clears timers, closes sockets, state off, no reconnect after close', async () => {
     c.start(); FakeWS.all[0].msg(welcome()); await flush();
-    FakeWS.all[0].msg({ metadata: { message_id: 'r1', message_type: 'session_reconnect' }, payload: { session: { reconnect_url: 'wss://eventsub.wss.twitch.tv/y' } } });
+    FakeWS.all[0].msg({ metadata: { message_id: 'r1', message_type: 'session_reconnect' }, payload: { session: { reconnect_url: 'wss://eventsub.wss.twitch.tv/ws?reconnect=z' } } });
     c.stop();
     expect(FakeWS.all.every(w => w.closed)).toBe(true);
     expect(pending().length).toBe(0);
