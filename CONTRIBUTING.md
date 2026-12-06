@@ -30,8 +30,15 @@ npm run smoke        # assemble a release folder, boot it and probe it (needs a 
 
 ## Workflow
 
-- Work on a branch and merge through a **pull request**. Never push to `main`; the repo is
-  private on a free plan, so nothing enforces that for you.
+- Work on a branch and merge through a **pull request**; `main` rejects direct pushes (only
+  admins can bypass). Pull requests can be opened by collaborators only; issues are open to everyone.
+- Branch names look like `type/short-description` (`feat/stinger-preview`, `fix/chat-reconnect`),
+  lowercase, with a type from the list below plus `hotfix` or `release`.
+- Commit messages and the PR title follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `type(scope)!: description`, with type one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
+  `test`, `build`, `ci`, `chore`, `revert`. Pull requests are squash-merged and the PR title becomes
+  the commit, so the **Conventions** check validates the branch, title and every commit.
+- Report security problems privately, see [SECURITY.md](SECURITY.md).
 - Push with an explicit target (`git push origin my-branch`). Do not set a branch's upstream
   to `origin/main`: a plain `git push` would then push to `main`.
 - Delete the branch after the merge (GitHub removes the remote one for you).
